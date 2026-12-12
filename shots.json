@@ -1,1 +1,11 @@
-[{"name":"1-combat.jpg","query":"?seed=4&autostart=1","note":"floor 6 combat, scripted play"},{"name":"2-route.jpg","query":"?seed=4&autostart=1","note":"route after floor 3"},{"name":"3-hollow-king.jpg","query":"?seed=4&autostart=1","note":"boss phase II"},{"name":"4-run-won.jpg","query":"?seed=4&autostart=1","note":"run won, same run"}]
+{
+  "seed": 271,
+  "query": "?seed=271&autostart=1",
+  "shots": [
+    { "file": "01-combat.jpg", "note": "Cover: floor 9/12 battle, turn 2, Wick 3/3 PRIMED, energy 3/3, hand Strike/Strike/Flashpoint+/Strike/Brace vs Chain Dredger (GUARD 10), Soot Mite (ATTACK 7), Bell Bat (GUARD 5), all Burn 2, incoming 7, relics 4/12, route to the King" },
+    { "file": "02-map.jpg", "note": "After the Bell Warden: THE BELL FALLS, full 12-floor branching map, gold route travelled, floor 7 choices open, Hollow King final at 12" },
+    { "file": "03-king.jpg", "note": "Hollow King phase II at 61/140 HP, ATTACK 8x3, Burn 6, STR +2, incoming 24, hand Blackwater Inferno/Oil Flask/Strike/Strike" },
+    { "file": "04-victory.jpg", "note": "FLOOD SEALED — RUN WON, 12/12 floors, 2/2 bosses, HP 28/80, deck 15, relics 5/12, 28 turns, seed 271, six-card build" }
+  ],
+  "method": "One real seeded run (seed 271) played with DOM clicks in headless Chrome; no state injected."
+}
