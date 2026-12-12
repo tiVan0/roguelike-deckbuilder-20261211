@@ -1,62 +1,49 @@
-// A tiny static server for game/ (Node 22, standard library only), so the
-// entry can be played locally without a build step:
-//   node serve.ts [--port 8080]
-// It serves only files under game/, with the MIME types a browser game
-// needs, and refuses every path that would climb out of it. Development
-// convenience only — the entry itself is static files.
+// serve.ts — play the game locally: node serve.ts [--port 8080]
+// Serves game/ as static files on 127.0.0.1, nothing outside it.
+// Development convenience only; the entry itself needs no server code.
 
-import { createReadStream, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
-const args = process.argv.slice(2);
-const portIndex = args.indexOf('--port');
-const wanted = portIndex === -1 ? 8080 : Number(args[portIndex + 1]);
-const port = Number.isInteger(wanted) && wanted > 0 && wanted < 65536 ? wanted : 8080;
+const gameRoot = resolve(join(dirname(fileURLToPath(import.meta.url)), 'game'));
+const argv = process.argv.slice(2);
+const flagAt = argv.indexOf('--port');
+const requested = flagAt >= 0 ? Number(argv[flagAt + 1]) : 8080;
+const port = requested > 0 && requested < 65536 ? requested : 8080;
 
-const MIME = {
+const contentTypes: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
   '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
 };
 
-createServer((request, response) => {
-  const url = new URL(request.url ?? '/', 'http://localhost');
-  let pathname;
+createServer((req, res) => {
+  let path = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+  if (path.endsWith('/')) path += 'index.html';
+  const file = resolve(join(gameRoot, path));
+  if (file !== gameRoot && !file.startsWith(gameRoot + sep)) {
+    res.writeHead(403).end('forbidden');
+    return;
+  }
   try {
-    pathname = decodeURIComponent(url.pathname);
+    if (!statSync(file).isFile()) throw new Error('not a file');
+    const body = readFileSync(file);
+    res.writeHead(200, {
+      'content-type': contentTypes[extname(file).toLowerCase()] ?? 'application/octet-stream',
+      'content-length': body.length,
+      'cache-control': 'no-store',
+    });
+    res.end(body);
   } catch {
-    response.writeHead(400).end('bad request');
-    return;
+    res.writeHead(404).end('not found');
   }
-  if (pathname.endsWith('/')) pathname += 'index.html';
-  const file = resolve(join(root, normalize(pathname)));
-  if (file !== root && !file.startsWith(root + sep)) {
-    response.writeHead(403).end('forbidden');
-    return;
-  }
-  let size;
-  try {
-    const stats = statSync(file);
-    if (!stats.isFile()) throw new Error('not a file');
-    size = stats.size;
-  } catch {
-    response.writeHead(404).end('not found');
-    return;
-  }
-  response.writeHead(200, {
-    'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
-    'content-length': size,
-    'cache-control': 'no-store',
-  });
-  createReadStream(file).pipe(response);
 }).listen(port, '127.0.0.1', () => {
-  console.log(`game/ is on http://localhost:${port}`);
+  console.log(`Blackwater Descent at http://localhost:${port}`);
 });
