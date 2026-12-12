@@ -1,5 +1,5 @@
 // art.js — every picture in the game is inline SVG drawn here: the
-// Wickkeeper with his brass lantern, 11 distinct foe silhouettes, card
+// Wickkeeper with his brass lantern, 14 distinct foe silhouettes, card
 // motifs, room icons and the flooded-mine backdrop. No image files.
 (function () {
   var ED = globalThis.ED = globalThis.ED || {};
@@ -150,6 +150,82 @@
           '<path d="M58 128 Q28 140 24 176 M140 128 Q170 140 174 176" stroke="#3a2f28" stroke-width="13" fill="none" stroke-linecap="round"/>' +
           '<circle cx="76" cy="168" r="5" fill="#c89443"/><circle cx="99" cy="178" r="5" fill="#c89443"/><circle cx="122" cy="168" r="5" fill="#c89443"/>';
         break;
+      case 'husk': // oil-soaked husk: slumped coat, dripping arms, slick sheen
+        b = '<path d="M62 92 Q54 156 66 204 L132 204 Q142 148 130 92 Q96 78 62 92 Z" fill="#2e2a1e"/>' +
+          '<path d="M62 92 Q54 156 66 204 L84 204 Q78 140 84 86 Q70 88 62 92 Z" fill="#453d28"/>' +
+          '<circle cx="96" cy="70" r="20" fill="#3a3424"/>' +
+          '<path d="M76 64 Q96 48 116 64 L112 78 Q96 68 80 78 Z" fill="#1e1a12"/>' +
+          eyes(88, 104, 72, '#ffd23e') +
+          '<path d="M84 88 Q82 104 86 116 M108 88 Q110 106 106 120" stroke="#14110a" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+          '<path d="M64 104 Q40 140 46 186 M128 104 Q152 140 146 186" stroke="#26221a" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="46" cy="194" r="6" fill="#14110a"/><circle cx="146" cy="194" r="6" fill="#14110a"/>' +
+          '<path d="M78 130 Q96 140 114 130" stroke="#6e5c2e" stroke-width="5" fill="none" opacity="0.8"/>';
+        break;
+      case 'dredger': // chain dredger: iron lump body, anchor swung on a chain
+        b = '<path d="M52 210 Q44 140 74 112 L126 112 Q156 140 148 210 Z" fill="#33383e"/>' +
+          '<path d="M52 210 Q44 140 74 112 L92 112 Q76 160 80 210 Z" fill="#454c54"/>' +
+          '<circle cx="100" cy="88" r="24" fill="#2c3138"/>' +
+          '<path d="M76 84 Q100 66 124 84 L120 98 Q100 86 80 98 Z" fill="#1e2228"/>' +
+          eyes(90, 110, 90, '#ff8c42') +
+          '<path d="M60 140 Q100 158 140 138 M58 176 Q100 194 142 174" stroke="#6e6252" stroke-width="8" fill="none"/>' +
+          '<path d="M138 120 Q168 104 172 72" stroke="#262b31" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+          '<path d="M172 72 L172 34" stroke="#8a7a5e" stroke-width="6" stroke-dasharray="7 5"/>' +
+          '<path d="M172 34 L172 66 M150 48 Q152 72 172 66 Q192 72 194 48 M150 48 L142 62 M194 48 L202 62" stroke="#a89a82" stroke-width="8" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="172" cy="30" r="8" fill="none" stroke="#a89a82" stroke-width="6"/>' +
+          '<path d="M62 128 Q38 156 44 192" stroke="#262b31" stroke-width="13" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'scavenger': // crown scavenger: hunched looter, stolen crown, sack
+        b = '<path d="M64 104 Q56 162 68 206 L128 206 Q138 154 128 104 Q96 90 64 104 Z" fill="#3a2f3e"/>' +
+          '<circle cx="96" cy="82" r="20" fill="#8a7a6a"/>' +
+          '<path d="M72 66 L76 40 L90 56 L98 34 L106 56 L120 40 L122 66Z" fill="#c89443"/>' +
+          '<circle cx="98" cy="52" r="5" fill="#ff5e3e"/>' +
+          eyes(88, 104, 84, '#c9b8e8') +
+          '<path d="M126 116 Q156 128 154 162 Q152 190 128 192 Q108 190 110 160 Q112 130 126 116Z" fill="#5d4a2e"/>' +
+          '<path d="M118 132 Q132 124 144 134" stroke="#c89443" stroke-width="5" fill="none"/>' +
+          '<circle cx="132" cy="152" r="7" fill="#ffd23e"/><circle cx="122" cy="168" r="6" fill="#ffd23e"/>' +
+          '<path d="M66 116 Q42 146 48 184" stroke="#2e2533" stroke-width="12" fill="none" stroke-linecap="round"/>' +
+          '<path d="M80 206 L76 222 M114 206 L118 222" stroke="#241d2a" stroke-width="12" stroke-linecap="round"/>';
+        break;
+      case 'choir': // blackwater choir: three hooded heads, one robe, hymn glow
+        b = '<path d="M40 212 Q46 130 100 118 Q154 130 160 212 Z" fill="#22303a"/>' +
+          '<path d="M40 212 Q46 130 100 118 L100 212Z" fill="#2c3e4a"/>' +
+          '<circle cx="62" cy="96" r="19" fill="#31424e"/><circle cx="138" cy="96" r="19" fill="#31424e"/>' +
+          '<circle cx="100" cy="78" r="23" fill="#3a4c5a"/>' +
+          '<path d="M44 92 Q62 72 80 92 L74 104 Q62 94 50 104Z M120 92 Q138 72 156 92 L150 104 Q138 94 126 104Z" fill="#1a262e"/>' +
+          '<path d="M78 72 Q100 50 122 72 L114 86 Q100 74 86 86Z" fill="#1a262e"/>' +
+          eyes(55, 69, 98, '#9fe8ff') + eyes(131, 145, 98, '#9fe8ff') + eyes(91, 109, 80, '#ffe9b0') +
+          '<ellipse cx="100" cy="96" rx="7" ry="10" fill="#0d141a"/>' +
+          '<path d="M70 150 Q100 164 130 150 M64 182 Q100 196 136 182" stroke="#5ee6e6" stroke-width="4" fill="none" opacity="0.55"/>';
+        break;
+      case 'undertaker': // elite: tall iron undertaker, coffin-lid shield, shovel
+        b = '<path d="M64 92 Q58 158 68 208 L130 208 Q138 152 128 92 Q96 78 64 92 Z" fill="#26262c"/>' +
+          '<circle cx="96" cy="68" r="20" fill="#9aa0a4"/>' +
+          '<rect x="66" y="34" width="60" height="10" rx="4" fill="#141418"/>' +
+          '<rect x="78" y="6" width="36" height="32" rx="4" fill="#1c1c22"/>' +
+          eyes(88, 104, 68, '#e8f6ff') +
+          '<path d="M84 84 Q96 90 108 84" stroke="#3a3a42" stroke-width="5" fill="none"/>' +
+          '<path d="M30 96 L66 84 L70 196 L38 208 Q28 150 30 96Z" fill="#4c4238" stroke="#6e6252" stroke-width="4"/>' +
+          '<path d="M48 104 L52 188" stroke="#c89443" stroke-width="5"/>' +
+          '<path d="M128 102 Q156 92 164 62" stroke="#1e1e24" stroke-width="12" fill="none" stroke-linecap="round"/>' +
+          '<rect x="158" y="30" width="9" height="46" fill="#5a4632" transform="rotate(16 162 53)"/>' +
+          '<path d="M148 16 L182 24 L176 48 L146 40Z" fill="#7d8b94"/>' +
+          '<path d="M80 208 L76 224 M114 208 L118 224" stroke="#141418" stroke-width="12" stroke-linecap="round"/>';
+        break;
+      case 'bellwarden': // boss: hanging bell body, great clapper arm, rope
+        b = '<path d="M100 8 L100 34" stroke="#8a7a5e" stroke-width="7" stroke-dasharray="8 6"/>' +
+          '<path d="M58 150 Q56 74 100 40 Q144 74 142 150 L156 172 L44 172Z" fill="#8a6a34"/>' +
+          '<path d="M58 150 Q56 74 100 40 L100 172 L44 172Z" fill="#a87c3a"/>' +
+          '<path d="M52 132 Q100 146 148 132" stroke="#5d4420" stroke-width="7" fill="none"/>' +
+          '<circle cx="100" cy="34" r="12" fill="none" stroke="#c89443" stroke-width="7"/>' +
+          '<path d="M78 92 Q100 78 122 92 L116 108 Q100 98 84 108Z" fill="#2c1e08"/>' +
+          eyes(88, 112, 96, '#ffe9b0') +
+          '<path d="M84 124 Q100 134 116 124" stroke="#2c1e08" stroke-width="6" fill="none"/>' +
+          '<path d="M142 128 Q174 140 178 178" stroke="#6e5226" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="178" cy="192" r="17" fill="#4c4238"/><circle cx="178" cy="192" r="17" fill="none" stroke="#c89443" stroke-width="5"/>' +
+          '<path d="M58 128 Q32 146 36 182" stroke="#6e5226" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="100" cy="196" rx="34" ry="12" fill="#2c1e08"/>' +
+          '<circle cx="100" cy="192" r="13" fill="#3a2c14"/>';
+        break;
       case 'king': // boss: crown of 5 broken mine lamps, coal shoulders, lit ribs
         var phase2 = foe.phase === 2;
         var crown = '';
@@ -204,6 +280,9 @@
       drop: '<path d="M48 8 Q72 40 72 56 Q72 78 48 78 Q24 78 24 56 Q24 40 48 8Z" fill="#c8642e"/><circle cx="40" cy="56" r="6" fill="#ffd23e"/>',
       bell: '<path d="M28 66 Q28 30 48 22 Q68 30 68 66 L76 74 L20 74Z" fill="#c89443"/><circle cx="48" cy="82" r="6" fill="#8a6a34"/><rect x="42" y="10" width="12" height="12" fill="#8a6a34"/>',
       seal: '<circle cx="48" cy="44" r="28" fill="#3e6e7e" stroke="#9fe8ff" stroke-width="5"/><path d="M34 44 L44 56 L64 32" fill="none" stroke="#e8f6ff" stroke-width="7" stroke-linecap="round"/>',
+      needle: '<path d="M22 74 Q44 40 78 14" stroke="#cfd8dc" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="70" cy="22" rx="9" ry="5" fill="none" stroke="#cfd8dc" stroke-width="4" transform="rotate(-38 70 22)"/><path d="M30 62 Q22 48 34 40" stroke="#9a7ac8" stroke-width="4" fill="none"/>',
+      spear: '<path d="M48 4 L60 34 L48 44 L36 34Z" fill="#ffe9b0"/><rect x="44" y="40" width="8" height="42" fill="#7a5a38"/><path d="M30 52 Q48 44 66 52" stroke="#c89443" stroke-width="5" fill="none"/>',
+      match: '<rect x="44" y="34" width="8" height="44" fill="#c9a07a" transform="rotate(14 48 56)"/><circle cx="40" cy="28" r="11" fill="#ff5e3e"/><path d="M40 8 Q52 22 46 34 Q58 28 54 44 Q50 56 40 54 Q28 52 30 38 Q32 26 40 8Z" fill="#ff8c42"/>',
     };
     return '<svg viewBox="0 0 96 88" class="motif-svg">' + (g[art] || g.lantern) + '</svg>';
   };
@@ -236,12 +315,22 @@
       '<path d="M0 300 L1000 282" stroke="#24343e" stroke-width="34"/>' +
       '<path d="M0 292 L1000 274" stroke="#31454f" stroke-width="8"/>' +
       '<g fill="#1a2831"><rect x="240" y="272" width="18" height="44"/><rect x="640" y="264" width="18" height="44"/></g>' +
-      // hanging chains and a dead lamp
-      '<path d="M330 66 L330 140 M700 66 L700 120" stroke="#4c4238" stroke-width="5" stroke-dasharray="8 6"/>' +
+      // hanging chains: two lit mine lanterns, one dead
+      '<path d="M330 66 L330 140 M700 66 L700 120 M520 66 L520 104" stroke="#4c4238" stroke-width="5" stroke-dasharray="8 6"/>' +
+      '<ellipse cx="330" cy="162" rx="46" ry="46" fill="#ffbd59" opacity="0.11"/>' +
+      '<path d="M316 142 L344 142 L338 178 L322 178Z" fill="#3a2c14" stroke="#c89443" stroke-width="4"/>' +
+      '<circle cx="330" cy="160" r="10" fill="#ffe9b0"/>' +
+      '<ellipse cx="520" cy="124" rx="44" ry="44" fill="#ffbd59" opacity="0.13"/>' +
+      '<path d="M508 106 L532 106 L527 136 L513 136Z" fill="#3a2c14" stroke="#c89443" stroke-width="3"/>' +
+      '<circle cx="520" cy="121" r="8" fill="#ffe9b0"/>' +
       '<circle cx="700" cy="132" r="10" fill="#2c2620" stroke="#4c4238" stroke-width="3"/>' +
+      // drifting fog bands over the water
+      '<ellipse cx="260" cy="372" rx="300" ry="26" fill="#9fc4cc" opacity="0.10"/>' +
+      '<ellipse cx="760" cy="352" rx="340" ry="30" fill="#9fc4cc" opacity="0.08"/>' +
       // black water with lantern reflections
       '<rect y="392" width="1000" height="68" fill="#0d2129"/>' +
-      '<path d="M0 392 Q120 384 260 392 T520 392 T780 392 T1000 390 L1000 460 L0 460Z" fill="#12303c"/>' +
+      '<path d="M0 392 Q120 384 260 392 T520 392 T780 392 T1000 390 L1000 460 L0 460Z" fill="#17404f"/>' +
+      '<path d="M0 392 Q120 384 260 392 T520 392 T780 392 T1000 390" fill="none" stroke="#5ee6e6" stroke-width="3" opacity="0.5"/>' +
       '<g stroke="#ffbd59" stroke-width="4" opacity="0.5" stroke-linecap="round">' +
       '<path d="M150 408 L230 408 M180 424 L280 424 M620 412 L700 412 M660 430 L740 430"/></g>' +
       '<g stroke="#3e6e7e" stroke-width="3" opacity="0.6" stroke-linecap="round">' +
