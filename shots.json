@@ -1,1 +1,1 @@
-[{"name":"1-combat.jpg","query":"?shot=combat&seed=7"},{"name":"2-map.jpg","query":"?shot=map&seed=7"},{"name":"3-boss.jpg","query":"?shot=boss&seed=7"},{"name":"4-reward.jpg","query":"?shot=reward&seed=7"}]
+[{"name":"1-combat.jpg","query":"?seed=4&autostart=1","note":"floor 6 combat, scripted play"},{"name":"2-route.jpg","query":"?seed=4&autostart=1","note":"route after floor 3"},{"name":"3-hollow-king.jpg","query":"?seed=4&autostart=1","note":"boss phase II"},{"name":"4-run-won.jpg","query":"?seed=4&autostart=1","note":"run won, same run"}]
