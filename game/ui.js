@@ -30,7 +30,7 @@
     var segs = '';
     for (var i = 0; i < 3; i++) segs += '<span class="wick-seg' + (i < wick ? ' lit' : '') + '"></span>';
     var label = wick >= 3 ? 'WICK 3/3 — PRIMED! Next Attack bursts +4 & Burn'
-      : 'WICK ' + wick + '/3 — ' + (wick === 2 ? 'next Skill primes your lantern' : 'Skills prime your lantern');
+      : 'WICK ' + wick + '/3 — NEXT SKILL IGNITES ATTACK';
     return '<div class="wick-meter' + (wick >= 3 ? ' primed' : '') + '">' + segs +
       '<span class="wick-label">' + label + '</span></div>';
   }
@@ -51,12 +51,12 @@
   };
 
   function relicRow(r) {
-    if (!r.relics.length) return '<div class="relic-none">No relics yet</div>';
-    return r.relics.map(function (id) {
-      var relic = ED.relicById(id);
-      return '<span class="relic-chip" title="' + relic.name + ': ' + relic.text + '">' +
-        ED.cardMotif(relic.icon) + '<span>' + relic.name + '</span></span>';
-    }).join('');
+    return ED.RelicCatalog.map(function (relic) {
+      var owned = r.relics.indexOf(relic.id) >= 0;
+      return '<span class="relic-slot' + (owned ? ' owned' : '') + '" title="' +
+        relic.name + ': ' + relic.text + '">' + ED.cardMotif(relic.icon) +
+        (owned ? '<span>' + relic.name + '</span>' : '') + '</span>';
+    }).join('') + '<span class="relic-count">Relics ' + r.relics.length + '/12</span>';
   }
 
   function headerHtml(r) {
@@ -65,11 +65,11 @@
       ? 'DECK ' + r.deck.length + ' · DRAW ' + c.drawPile.length + ' · DISCARD ' + c.discard.length + ' · EXHAUST ' + c.exhaustPile.length
       : 'DECK ' + r.deck.length + ' cards';
     return '<header class="topbar">' +
-      '<div class="brand">🏮 Lantern of Emberdeep <span>BLACKWATER DESCENT</span></div>' +
+      '<div class="brand">🏮 Blackwater Descent <span>WICK-PRIMED DECKBUILDER</span></div>' +
       '<div class="top-stats">' +
       '<span class="stat stat-hp">❤ ' + r.hp + '/' + r.maxHp + '</span>' +
       '<span class="stat stat-gold">🪙 ' + r.gold + ' gold</span>' +
-      '<span class="stat">⛏ Floor ' + Math.max(1, r.floor) + '/9</span>' +
+      '<span class="stat">⛏ Floor ' + Math.max(1, r.floor) + '/12</span>' +
       '<span class="stat stat-piles">' + piles + '</span>' +
       '<span class="stat stat-seed">Seed ' + r.seed + '</span></div>' +
       '<div class="top-actions">' +
@@ -94,17 +94,20 @@
     if (!ED.game.showHelp) return '';
     return '<div class="overlay" onclick="if(event.target===this)ED.ui.toggleHelp()">' +
       '<div class="overlay-panel"><h2>How to play</h2>' +
-      '<p>You are <b>The Wickkeeper</b>. Descend 9 floors of the flooded mine and ' +
-      'kill the <b>Hollow King</b> before your lantern dies.</p>' +
+      '<p>You are <b>The Wickkeeper</b>. Descend 12 floors of the flooded mine: ' +
+      'pass the <b>Bell Warden</b> at floor 6 and kill the <b>Hollow King</b> ' +
+      'at floor 12 before your lantern dies.</p>' +
       '<p><b>Combat:</b> 3 Energy a turn, draw 5. Click a card, then click a foe ' +
-      '(keys 1–8 pick a card, E ends the turn, Esc cancels). Foes show their ' +
-      '<b>intent</b> — plan around it. Block stops damage, then drops next turn.</p>' +
+      '(keys 1–9 and 0 pick a card, E ends the turn, Esc cancels). Foes show ' +
+      'their <b>intent</b> — plan around it. Block stops damage, then drops.</p>' +
       '<p><b>Wick:</b> every Skill you play primes your lantern (+1 Wick, max 3). ' +
       'At 3 Wick your next Attack bursts: +4 damage on the first hit and Burn 2.</p>' +
-      '<p><b>Statuses:</b> Burn ticks after the foe acts, then decays. Vulnerable ' +
-      'takes ×1.5 attack damage. Weak deals ×0.75. Strength adds to every hit.</p>' +
-      '<p><b>The route:</b> battle, elite, shop, rest, treasure and events. Win ' +
-      'cards, relics and gold; rest to heal or upgrade. Floor 9 ends the run.</p>' +
+      '<p><b>Statuses:</b> Burn ticks at the start of the foe’s turn, through ' +
+      'Block, then decays — a foe that burns out never swings. Vulnerable takes ' +
+      '×1.5 attack damage. Weak deals ×0.75. Strength adds to every hit.</p>' +
+      '<p><b>The route:</b> 30 rooms — battle, elite, shop, rest, treasure, ' +
+      'events — branching in three columns. Win cards, relics and gold; rest ' +
+      'to heal or upgrade. Floor 12 ends the run.</p>' +
       '<button class="btn" onclick="ED.ui.toggleHelp()">Close</button></div></div>';
   }
 
@@ -113,16 +116,17 @@
     return '<div class="title-screen">' + ED.mineBackdrop() +
       '<div class="title-hero">' + ED.drawWickkeeper(3) + '</div>' +
       '<div class="title-panel">' +
-      '<h1>Lantern of Emberdeep</h1><h2>BLACKWATER DESCENT</h2>' +
-      '<p class="title-sub">A roguelike deckbuilder in a drowned coal mine. ' +
+      '<h1>Blackwater Descent</h1><h2>LANTERN OF EMBERDEEP</h2>' +
+      '<p class="title-sub">A Wick-primed roguelike deckbuilder in a drowned coal mine. ' +
       'Prime your lantern with Skills, burst it with Attacks, and seal the flood.</p>' +
-      '<div class="title-counts"><span><b>24</b> Cards + Upgrades</span><span><b>8</b> Relics</span>' +
-      '<span><b>11</b> Foes</span><span><b>9</b>-Floor Mine</span><span><b>Two-Phase</b> King</span></div>' +
+      '<div class="title-counts"><span><b>40</b> Cards + Upgrades</span><span><b>12</b> Relics</span>' +
+      '<span><b>14</b> Foes</span><span><b>12</b>-Floor Branching Mine</span><span><b>Two</b> Bosses</span></div>' +
+      '<div class="title-systems">Elites · Shop · Rest · Events · Treasure — every intent telegraphed</div>' +
       '<div class="title-arch"><span>🔥 Oil / Burn</span><span>⛨ Bulkhead / Block</span><span>☀ Last-Light Burst</span></div>' +
       '<div class="title-start"><label>Seed <input id="seed-input" type="number" placeholder="random"></label>' +
       '<button class="btn btn-big" onclick="ED.ui.begin()">🏮 Begin the descent</button>' +
       '<button class="btn" onclick="ED.ui.toggleHelp()">How to play</button></div>' +
-      '<p class="title-keys">Mouse or keys 1–8 + E · Same seed, same run</p>' +
+      '<p class="title-keys">Mouse or keys 1–9, 0 + E · Same seed, same run</p>' +
       '</div></div>' + helpOverlayHtml();
   }
 
@@ -138,14 +142,15 @@
         var cls = 'room-node kind-' + room.kind + (visited ? ' visited' : '') +
           (isLegal ? ' legal' : '') + (passed ? ' passed' : '') +
           (room.kind === 'boss' ? ' boss-node' : '');
-        var label = room.kind === 'boss' ? '9 · FINAL — END THE FLOOD'
+        var label = room.kind === 'boss'
+          ? (floor === 6 ? '6 · BELL WARDEN' : '12 · FINAL — HOLLOW KING')
           : floor + ' · ' + ED.ROOM_LABEL[room.kind];
         var click = isLegal && !mini ? ' onclick="ED.ui.enterRoom(\'' + room.id + '\')"' : '';
         return '<button class="' + cls + '"' + click + (isLegal ? '' : ' disabled') + '>' +
           ED.roomIcon(room.kind) + '<span>' + label + '</span></button>';
       }).join('');
       return '<div class="route-floor' + (floor === r.floor + 1 ? ' next-floor' : '') + '">' + nodes + '</div>' +
-        (floor < 9 ? '<div class="route-link"></div>' : '');
+        (floor < 12 ? '<div class="route-link"></div>' : '');
     }).join('');
     return '<div class="route' + (mini ? ' route-mini' : '') + '">' +
       (mini ? '<div class="route-title">ROUTE TO THE KING</div>' : '') + rows + '</div>';
@@ -156,8 +161,8 @@
       '<aside class="map-side"><div class="map-hero">' + ED.drawWickkeeper(2) + '</div>' +
       '<h3>The Wickkeeper</h3>' + hpBar(r.hp, r.maxHp) +
       '<div class="side-stats"><span>🪙 ' + r.gold + ' gold</span><span>🂡 Deck ' + r.deck.length + '</span>' +
-      '<span>⛏ Floor ' + Math.max(1, r.floor) + '/9</span><span>Seed ' + r.seed + '</span></div>' +
-      '<h4>Relics (' + r.relics.length + '/8)</h4><div class="relic-list">' +
+      '<span>⛏ Floor ' + Math.max(1, r.floor) + '/12</span><span>Seed ' + r.seed + '</span></div>' +
+      '<h4>Relics (' + r.relics.length + '/12)</h4><div class="relic-list">' +
       r.relics.map(function (id) {
         var relic = ED.relicById(id);
         return '<div class="relic-line">' + ED.cardMotif(relic.icon) +
@@ -166,7 +171,7 @@
       (r.message ? '<p class="run-message">' + r.message + '</p>' : '') +
       '</aside>' +
       '<section class="map-main"><h2>Choose your next room</h2>' +
-      '<p class="map-hint">Gold route = travelled · cyan halo = you may enter · the King waits at floor 9</p>' +
+      '<p class="map-hint">Gold route = travelled · cyan halo = you may enter · Bell Warden at 6 · the King waits at 12</p>' +
       routeHtml(r, false) + '</section></div>' + deckOverlayHtml(r) + helpOverlayHtml();
   }
 
@@ -184,12 +189,17 @@
           (p.total >= foe.hp + foe.block ? ' LETHAL' : '') + '</div>';
       }
     }
-    var phase = foe.tier === 'boss'
-      ? '<div class="boss-phase">HOLLOW KING · PHASE ' + (foe.phase === 2 ? 'II' : 'I') + '</div>' : '';
+    var phase = foe.id === 'hollow-king'
+      ? '<div class="boss-phase">HOLLOW KING — PHASE ' + (foe.phase === 2 ? 'II' : 'I') + '</div>'
+      : foe.id === 'bell-warden'
+        ? '<div class="boss-phase">BELL WARDEN · BOSS — FLOOR 6</div>' : '';
+    var burnsOut = ED.foeBurnsOut(foe);
     return '<div class="foe' + (foe.alive ? '' : ' foe-dead') + (c.selected >= 0 && foe.alive ? ' foe-targetable' : '') +
       (c.lastHit === foe ? ' foe-hit' : '') + '" onclick="ED.ui.clickFoe(' + index + ')">' +
       phase +
-      '<div class="intent ' + intentCls + '">' + (ED.intentIsAttack(foe) ? '⚔ ' : '◆ ') + intent + '</div>' +
+      '<div class="intent ' + intentCls + (burnsOut ? ' intent-burnout' : '') + '">' +
+      (ED.intentIsAttack(foe) ? '⚔ ' : '◆ ') + intent +
+      (burnsOut ? ' · BURNS OUT' : '') + '</div>' +
       preview +
       '<div class="foe-art">' + ED.drawEnemy(foe) + '</div>' +
       '<div class="foe-name">' + foe.name + (foe.tier === 'elite' ? ' <span class="elite-tag">ELITE</span>' : '') + '</div>' +
@@ -215,15 +225,21 @@
       });
     }).join('');
     var powers = [];
-    if (c.powers.emberEngine) powers.push('Ember Engine +' + c.powers.emberEngine);
-    if (c.powers.ironLining) powers.push('Iron Lining +' + c.powers.ironLining);
-    if (c.powers.furnaceOath) powers.push('Furnace Oath +' + c.powers.furnaceOath);
+    if (c.powers.oilheart) powers.push('Oilheart Burn ' + c.powers.oilheart);
+    if (c.powers.rivetedCoat) powers.push('Riveted Coat +' + c.powers.rivetedCoat);
+    if (c.powers.brightFilament) powers.push('Bright Filament +' + c.powers.brightFilament);
+    if (c.powers.coalMemory) powers.push('Coal Memory Wick +' + c.powers.coalMemory);
+    if (c.powers.furnaceRhythm) powers.push('Furnace Rhythm +' + c.powers.furnaceRhythm);
     return headerHtml(r) +
       '<div class="combat-main"><section class="arena">' + ED.mineBackdrop() +
-      '<div class="arena-top"><span class="floor-tag">FLOOR ' + c.floor + '/9 · ' +
-      (c.kind === 'boss' ? 'FINAL BOSS' : c.kind === 'elite' ? 'ELITE' : 'BATTLE') +
+      '<div class="arena-top"><span class="floor-tag">FLOOR ' + c.floor + '/12 · ' +
+      (c.kind === 'boss' ? (c.floor === 6 ? 'BOSS — BELL WARDEN' : 'FINAL BOSS')
+        : c.kind === 'elite' ? 'ELITE' : 'BATTLE') +
       ' · TURN ' + c.turn + '</span>' +
-      (incoming > 0 ? '<span class="incoming">⚠ Incoming ' + incoming + ' damage</span>' : '') + '</div>' +
+      (incoming > 0
+        ? '<span class="incoming">⚠ Incoming ' + incoming + ' · Block ' + c.block +
+          ' → lose ' + Math.max(0, incoming - c.block) + ' HP</span>'
+        : '<span class="incoming incoming-safe">No incoming damage</span>') + '</div>' +
       '<div class="hero-zone"><div class="hero-art">' + ED.drawWickkeeper(c.wick) + '</div>' +
       '<div class="hero-name">The Wickkeeper</div>' + hpBar(r.hp, r.maxHp, 'hero-hp') +
       statusChips(0, c.vuln, c.weak, c.strength, c.block) +
@@ -241,7 +257,7 @@
       ' · DRAW ' + c.drawPile.length +
       ' · DISCARD ' + c.discard.length + ' · EXHAUST ' + c.exhaustPile.length + '</div>' +
       '<button class="btn btn-endturn" onclick="ED.ui.endTurn()">End Turn ⏎</button>' +
-      '<div class="turn-hint">' + (c.selected >= 0 ? 'Click a foe to strike · Esc cancels' : 'Click a card · keys 1–8 · E ends turn') + '</div>' +
+      '<div class="turn-hint">' + (c.selected >= 0 ? 'Click a foe to strike · Esc cancels' : 'Click a card · keys 1–9, 0 · E ends turn') + '</div>' +
       '</div></div>' + deckOverlayHtml(r) + helpOverlayHtml();
   }
 
@@ -263,10 +279,11 @@
 
   function rewardHtml(r) {
     var rw = r.reward;
-    var inner = '<h2>' + (rw.elite ? 'Elite felled!' : 'Victory!') + '</h2>' +
+    var inner = '<h2>' + (rw.bell ? 'THE BELL FALLS!' : rw.elite ? 'Elite felled!' : 'Victory!') + '</h2>' +
       '<p class="reward-line">🪙 +' + rw.gold + ' gold' +
-      (rw.healed ? ' · ❤ +' + rw.healed + ' HP (Pump Seal)' : '') +
-      (rw.relic ? ' · Relic: <b>' + rw.relic.name + '</b> — ' + rw.relic.text : '') + '</p>' +
+      (rw.healed ? ' · ❤ +' + rw.healed + ' HP' : '') +
+      (rw.relic ? ' · Relic: <b>' + rw.relic.name + '</b> — ' + rw.relic.text : '') +
+      (rw.relicGold ? ' · 🪙 +' + rw.relicGold + ' gold (relic pool empty)' : '') + '</p>' +
       '<p>Choose 1 card for your deck (' + r.deck.length + ' cards), or skip:</p>' +
       '<div class="reward-cards">' + rw.cards.map(function (entry, i) {
         return ED.cardHtml(entry, { cls: 'reward-card pickable', onclick: 'ED.ui.takeReward(' + i + ')' });
@@ -298,7 +315,7 @@
       '<p>' + r.message + ' You have 🪙 <b>' + r.gold + ' gold</b>.</p>' +
       '<div class="shop-row">' + cards + relic + '</div>' +
       '<div class="shop-actions"><button class="btn" ' +
-      (room.removeUsed || r.gold < ED.REMOVE_PRICE ? 'disabled' : '') +
+      (room.removeUsed || r.gold < ED.REMOVE_PRICE || r.deck.length <= ED.MIN_DECK ? 'disabled' : '') +
       ' onclick="ED.ui.shopRemoveStart()">✂ Remove a card — 🪙 ' + ED.REMOVE_PRICE + '</button>' +
       '<button class="btn btn-big" onclick="ED.ui.leaveRoom()">Leave shop →</button></div>');
   }
@@ -314,7 +331,9 @@
       '<div class="choice-row">' +
       '<button class="btn btn-choice" onclick="ED.ui.restHeal()">❤ Heal ' + ED.restHealAmount(r) +
       ' HP<small>' + r.hp + '/' + r.maxHp + ' → ' + Math.min(r.maxHp, r.hp + ED.restHealAmount(r)) + '/' + r.maxHp + '</small></button>' +
-      '<button class="btn btn-choice" onclick="ED.ui.restUpgradeStart()">⬆ Upgrade a card<small>Every card has a stronger + form</small></button>' +
+      '<button class="btn btn-choice" ' +
+      (r.deck.some(function (e) { return !e.up; }) ? '' : 'disabled') +
+      ' onclick="ED.ui.restUpgradeStart()">⬆ Upgrade a card<small>Every card has a stronger + form</small></button>' +
       '</div>');
   }
 
@@ -333,11 +352,25 @@
         deckPickHtml(r, 'eventUpgradePick', function (e) { return !e.up; }) +
         '<button class="btn" onclick="ED.ui.cancelPick()">Back</button>');
     }
+    if (room.picking === 'event-remove') {
+      return panelScreen(r, '<h2>' + ev.name + '</h2><p>Leave one card with the ferryman:</p>' +
+        deckPickHtml(r, 'eventRemovePick') +
+        '<button class="btn" onclick="ED.ui.cancelPick()">Back</button>');
+    }
+    if (room.picking === 'event-card') {
+      var offers = ev.choices[room.pendingChoice].cardChoice;
+      return panelScreen(r, '<h2>' + ev.name + '</h2><p>Choose your fire:</p>' +
+        '<div class="reward-cards">' + offers.map(function (id, i) {
+          return ED.cardHtml(ED.makeCard(id),
+            { cls: 'reward-card pickable', onclick: 'ED.ui.eventCardPick(' + i + ')' });
+        }).join('') + '</div>' +
+        '<button class="btn" onclick="ED.ui.cancelPick()">Back</button>');
+    }
     var choices = ev.choices.map(function (choice, i) {
-      var afford = !(choice.gold && choice.gold < 0 && r.gold < -choice.gold);
+      var afford = ED.eventChoiceEnabled(r, choice);
       return '<button class="btn btn-choice" ' + (afford ? '' : 'disabled') +
         ' onclick="ED.ui.resolveEvent(' + i + ')">' + choice.label +
-        (afford ? '' : '<small>Not enough gold</small>') + '</button>';
+        (afford ? '' : '<small>Unavailable</small>') + '</button>';
     }).join('');
     return panelScreen(r, '<h2>' + ev.name + '</h2><p class="event-text">' + ev.text + '</p>' +
       '<p>❤ ' + r.hp + '/' + r.maxHp + ' · 🪙 ' + r.gold + ' gold</p>' +
@@ -349,19 +382,21 @@
     var build = r.deck.slice().sort(function (a, b) {
       var rank = { Rare: 3, Uncommon: 2, Common: 1 };
       return rank[ED.cardById(b.id).rarity] - rank[ED.cardById(a.id).rarity];
-    }).slice(0, 3);
+    }).slice(0, 6);
     var inner = '<div class="result-banner ' + (won ? 'won' : 'lost') + '">' +
       (won ? 'FLOOD SEALED — RUN WON' : 'THE LANTERN DIES — RUN LOST') + '</div>' +
       '<p>' + (won
         ? 'The Hollow King sinks, and the black water stills. The mine can breathe again.'
-        : 'The flood takes another keeper on floor ' + r.floor + ' of 9.') + '</p>' +
+        : 'The flood takes another keeper on floor ' + r.floor + ' of 12.') + '</p>' +
       '<div class="result-stats">' +
-      '<span>⛏ Floor <b>' + r.floor + '/9</b></span><span>❤ HP <b>' + r.hp + '/' + r.maxHp + '</b></span>' +
-      '<span>🂡 Deck <b>' + r.deck.length + ' cards</b></span><span>🏺 Relics <b>' + r.relics.length + '/8</b></span>' +
+      '<span>⛏ <b>' + r.floor + '/12 FLOORS</b></span><span>👑 <b>' + r.stats.bossesDown + '/2 BOSSES</b></span>' +
+      '<span>❤ HP <b>' + r.hp + '/' + r.maxHp + '</b></span>' +
+      '<span>🂡 Deck <b>' + r.deck.length + ' cards</b></span><span>🏺 Relics <b>' + r.relics.length + '/12</b></span>' +
       '<span>🪙 Gold earned <b>' + r.stats.goldEarned + '</b></span><span>⚔ Foes down <b>' + r.stats.foesDown + '</b></span>' +
-      '<span>🃏 Cards played <b>' + r.stats.cardsPlayed + '</b></span><span>Seed <b>' + r.seed + '</b></span></div>' +
+      '<span>🃏 Cards played <b>' + r.stats.cardsPlayed + '</b></span><span>Turns <b>' + r.stats.turns + '</b></span>' +
+      '<span>Seed <b>' + r.seed + '</b></span></div>' +
       '<h3>Your build</h3><div class="reward-cards">' +
-      build.map(function (e) { return ED.cardHtml(e, { cls: 'reward-card' }); }).join('') + '</div>' +
+      build.map(function (e) { return ED.cardHtml(e, { cls: 'card-small build-card' }); }).join('') + '</div>' +
       '<div class="result-actions"><button class="btn btn-big" onclick="ED.ui.newRun()">🏮 New run</button>' +
       '<button class="btn" onclick="ED.ui.retrySeed()">Retry seed ' + r.seed + '</button></div>';
     return headerHtml(r) + '<div class="panel-screen">' + ED.mineBackdrop() +
@@ -464,6 +499,16 @@
       ED.resolveEvent(run(), room.pendingChoice, i);
       ED.render();
     },
+    eventRemovePick: function (i) {
+      var room = run().room;
+      ED.resolveEvent(run(), room.pendingChoice, i);
+      ED.render();
+    },
+    eventCardPick: function (i) {
+      var room = run().room;
+      ED.resolveEvent(run(), room.pendingChoice, i);
+      ED.render();
+    },
   };
 
   document.addEventListener('keydown', function (ev) {
@@ -477,7 +522,8 @@
       return;
     }
     if (r.screen !== 'combat' || !r.combat || r.combat.over) return;
-    if (ev.key >= '1' && ev.key <= '8') ED.ui.clickCard(parseInt(ev.key, 10) - 1);
+    if (ev.key >= '1' && ev.key <= '9') ED.ui.clickCard(parseInt(ev.key, 10) - 1);
+    else if (ev.key === '0') ED.ui.clickCard(9);
     else if (ev.key === 'e' || ev.key === 'E' || ev.key === 'Enter') ED.ui.endTurn();
   });
 
